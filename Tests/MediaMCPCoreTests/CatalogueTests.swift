@@ -18,9 +18,9 @@ struct CatalogueTests {
         }
     }
 
-    @Test("No text is longer than a client keeps")
+    @Test("Every description is inside the limit")
     func descriptionLengths() {
-        #expect(ToolStandard.overlongTexts(instructions: MediaMCPServer.instructions, catalog: ToolCatalog.all()).isEmpty)
+        #expect(ToolStandard.overlongDescriptions(ToolCatalog.all()).isEmpty)
     }
 
     @Test("No property declares a union type")
@@ -37,7 +37,7 @@ struct CatalogueTests {
     func annotations() {
         let silentReaders: Set<String> = [
             "media_status", "media_get_asset", "media_list_metadata", "media_list_chapters", "media_list_media_selection",
-            "media_read_captions", "media_generate_image", "media_list_export_presets", "media_get_export",
+            "media_read_captions", "media_get_video_frame", "media_list_export_presets", "media_get_export",
         ]
         for tool in ToolCatalog.all() {
             #expect(tool.annotations.readOnlyHint == silentReaders.contains(tool.name), "\(tool.name)")
@@ -55,9 +55,8 @@ struct CatalogueTests {
         }
     }
 
-    @Test("The instructions promise only what the caption tool does")
-    func instructionsAboutCaptions() {
-        #expect(!MediaMCPServer.instructions.contains("iTT"))
+    @Test("Captions are written as SCC only")
+    func captionFileTypes() {
         #expect(ToolCatalog.captionFileTypes == ["SCC"])
     }
 

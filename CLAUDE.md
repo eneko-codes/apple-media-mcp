@@ -30,11 +30,11 @@ Tests run against `FakeMediaStore`, whose held jobs and calls a test releases th
 
 ## Tool standard
 
-Sizes, ranges, defaults and time limits are constants in `ToolCatalog`, quoted by interpolation in descriptions and instructions. `BoundsTests` holds every bound to that. A value a row clips is read whole through `item`, `character_offset` and `max_characters` of the same tool (`exportID` for a job). Quantities that read or play are moved and reported; quantities of a tool that writes are refused with their range: `ToolCatalog` adds the sentence to each schema property from its `moves` flag. A tool bounds its own result; the guard in `MCPServer.swift` only catches one that forgot. A call is abandoned at `ToolCatalog.callTimeout`; `media_save_images` stops starting frames earlier and says how many were not attempted.
+Sizes, ranges, defaults and time limits are constants in `ToolCatalog`, quoted by interpolation in the schemas. `BoundsTests` holds every bound to that. A value a row clips is read whole through `item`, `character_offset` and `max_characters` of the same tool (`exportID` for a job). Quantities that read or play are moved and reported; quantities of a tool that writes are refused with their range: `ToolCatalog` adds the sentence to each schema property from its `moves` flag. A tool bounds its own result; the guard in `MCPServer.swift` only catches one that forgot. A call is abandoned at `ToolCatalog.callTimeout`; `media_save_video_frames` stops starting frames earlier and says how many were not attempted.
 
 ## Version
 
-Three files carry it and must agree: `extension/manifest.json`, `MediaMCPServer.version` in `Server.swift` and `CFBundleShortVersionString` in `Resources/Info.plist`; `CatalogueTests` checks them. Update the server `instructions`, tool descriptions, manifest `tools` and `long_description` and `README.md` together with behaviour.
+Three files carry it and must agree: `extension/manifest.json`, `MediaMCPServer.version` in `Server.swift` and `CFBundleShortVersionString` in `Resources/Info.plist`; `CatalogueTests` checks them. Update the tool descriptions, manifest `tools` and `long_description` and `README.md` together with behaviour.
 
 ## Commands
 

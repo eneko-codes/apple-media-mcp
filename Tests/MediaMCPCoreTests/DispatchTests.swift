@@ -117,16 +117,16 @@ struct DispatchTests {
     @Test("A time with a zero timescale or a negative value is refused")
     func badTimes() async {
         let store = FakeMediaStore()
-        #expect(await call(tools(store), "media_generate_image", ["url": source, "time": time(1, 0)]).isError)
-        #expect(await call(tools(store), "media_generate_image", ["url": source, "time": time(-1, 1)]).isError)
-        #expect(await call(tools(store), "media_generate_image", ["url": source, "time": .string("1")]).isError)
+        #expect(await call(tools(store), "media_get_video_frame", ["url": source, "time": time(1, 0)]).isError)
+        #expect(await call(tools(store), "media_get_video_frame", ["url": source, "time": time(-1, 1)]).isError)
+        #expect(await call(tools(store), "media_get_video_frame", ["url": source, "time": .string("1")]).isError)
         #expect(store.touched == 0)
     }
 
-    @Test("media_generate_image answers with text and one image, and fills in a maximum size")
+    @Test("media_get_video_frame answers with text and one image, and fills in a maximum size")
     func imageOutput() async {
         let store = FakeMediaStore()
-        let output = await call(tools(store), "media_generate_image", ["url": source, "time": time(2)])
+        let output = await call(tools(store), "media_get_video_frame", ["url": source, "time": time(2)])
         #expect(output.content.count == 2)
         guard case .image(_, let mime) = output.content[1] else {
             Issue.record("no image block")
@@ -140,7 +140,7 @@ struct DispatchTests {
     @Test("A maximumSize above 1568 pixels is moved to it and reported")
     func imageSizeLimit() async {
         let store = FakeMediaStore()
-        let output = await call(tools(store), "media_generate_image", ["url": source, "time": time(0), "maximumSize": .object(["width": .int(4000), "height": .int(100)])])
+        let output = await call(tools(store), "media_get_video_frame", ["url": source, "time": time(0), "maximumSize": .object(["width": .int(4000), "height": .int(100)])])
         #expect(!output.isError)
         #expect(output.text.contains("maximumSize.width=4000.0 is outside 1.0–1568.0; 1568.0 was used."))
         #expect(store.lastImageRequest?.maximumSize == MediaSize(width: 1568, height: 100))
@@ -155,15 +155,15 @@ struct DispatchTests {
         #expect(output.text.contains("Option 10") && !output.text.contains("Option 20"))
     }
 
-    @Test("media_save_images says what was not attempted")
+    @Test("media_save_video_frames says what was not attempted")
     func imageBatch() async {
         let store = FakeMediaStore()
         store.rowCount = 1
-        let output = await call(tools(store), "media_save_images", ["url": source, "times": .array([time(0), time(1)]), "outputDirectory": .string("/out/frames"), "format": .string("jpeg")])
+        let output = await call(tools(store), "media_save_video_frames", ["url": source, "times": .array([time(0), time(1)]), "outputDirectory": .string("/out/frames"), "format": .string("jpeg")])
         #expect(!output.isError)
         #expect(output.text.contains("Partial"))
         #expect(store.lastImageBatch?.format == "jpeg")
-        let tooMany = await call(tools(store), "media_save_images", ["url": source, "times": .array(Array(repeating: time(0), count: 101)), "outputDirectory": .string("/out/frames")])
+        let tooMany = await call(tools(store), "media_save_video_frames", ["url": source, "times": .array(Array(repeating: time(0), count: 101)), "outputDirectory": .string("/out/frames")])
         #expect(tooMany.isError)
     }
 
