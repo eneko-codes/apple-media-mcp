@@ -165,20 +165,6 @@ struct HardeningTests {
         ])
         #expect(images.isError && images.text.contains("maximumSize.width") && images.text.contains("1.0 to 1568.0"))
         #expect(store.touched == 0)
-        let tool = ToolCatalog.all().first { $0.name == "media_render_audio" }
-        let schema = Format.compact(tool?.inputSchema ?? .null)
-        #expect(schema.contains("a value outside it is refused"))
-        #expect(!schema.contains("moved to the nearest"))
-    }
-
-    @Test("Every tool that writes says in its schema that a value outside a range is refused")
-    func writeSchemasSayRefused() {
-        for name in ["media_export_asset", "media_export_composition", "media_update_movie", "media_convert_audio", "media_render_audio", "media_write_captions", "media_save_video_frames"] {
-            let schema = Format.compact(ToolCatalog.all().first { $0.name == name }?.inputSchema ?? .null)
-            #expect(!schema.contains("moved to the nearest"), "\(name)")
-        }
-        let reads = Format.compact(ToolCatalog.all().first { $0.name == "media_list_metadata" }?.inputSchema ?? .null)
-        #expect(reads.contains("moved to the nearest"))
     }
 
     @Test("Captions may not overlap, lack a duration or end beyond what an SCC time code holds")

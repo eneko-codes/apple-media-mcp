@@ -34,79 +34,79 @@
   "tools": [
     {
       "name": "media_status",
-      "description": "Reports the folders this server reads, the one it creates files in, and the program's path, and the content types, movie types and export presets AVFoundation supports on this Mac. Opens no folder."
+      "description": "Reports the folders this server reads and writes and the media types and export presets this Mac supports."
     },
     {
       "name": "media_get_asset",
-      "description": "Loads one audio or video file as an AVURLAsset: duration, isPlayable, isReadable, isExportable, isComposable, hasProtectedContent, track groups and a page of tracks with their format, size, frame rate, characteristics and language."
+      "description": "Loads one audio or video file and lists its properties and tracks."
     },
     {
       "name": "media_list_metadata",
-      "description": "Lists the AVMetadataItem rows of a file or one of its tracks, by format: identifier, key space, language, data type, time and value. One value that a page clips is read whole with item."
+      "description": "Lists the metadata items of one media file or of one of its tracks."
     },
     {
       "name": "media_list_chapters",
-      "description": "Lists a file's chapters (time range and title) for one of the chapter locales it offers. One title that a page clips is read whole with item."
+      "description": "Lists the chapters of one media file for a locale."
     },
     {
       "name": "media_list_media_selection",
-      "description": "Lists the alternate audio, subtitle or visual options of a file (AVMediaSelectionGroup), with the default option."
+      "description": "Lists the alternate audio, subtitle or video options of one media file."
     },
     {
       "name": "media_read_captions",
-      "description": "Reads the captions of a caption track (WebVTT, CEA-608) as text and time range, with AVAssetReader's caption provider. One caption that a page clips is read whole with item."
+      "description": "Reads the captions of one caption track of a media file."
     },
     {
       "name": "media_get_video_frame",
-      "description": "Decodes one video frame with AVAssetImageGenerator and returns it as an inline JPEG, with the time it was actually taken at."
+      "description": "Decodes the video frame at one time into an image to look at."
     },
     {
       "name": "media_save_video_frames",
-      "description": "Decodes up to 100 video frames and writes each as a new PNG, JPEG or HEIC file in a folder inside ~/Downloads."
+      "description": "Decodes video frames at the given times and saves each as a new image file in a folder under Downloads."
     },
     {
       "name": "media_list_export_presets",
-      "description": "Lists which AVAssetExportSession presets suit a file, with the file types and the estimated size of one preset."
+      "description": "Lists the export presets with their compatibility with one media file."
     },
     {
       "name": "media_export_asset",
-      "description": "Starts a job that exports a file, or a time range of it, with an export preset: transcode, trim, extract audio or change container. Writes a new file."
+      "description": "Starts a job that exports a media file, or part of it, to a new file in Downloads."
     },
     {
       "name": "media_export_composition",
-      "description": "Starts a job that joins segments of several files, retimes them, mixes audio and lays out video layers (crop, transform, opacity), then exports. Writes a new file."
+      "description": "Starts a job that joins, retimes and mixes segments of media files into a new file in Downloads."
     },
     {
       "name": "media_update_movie",
-      "description": "Starts a job that copies a QuickTime movie into a new file, replacing metadata and track settings (transform, enabled, alternate group, language, associations) without re-encoding."
+      "description": "Starts a job that copies a QuickTime movie to a new file in Downloads with changed metadata and track settings."
     },
     {
       "name": "media_write_captions",
-      "description": "Writes a Scenarist closed caption (SCC) file from a list of captions."
+      "description": "Writes captions to a new Scenarist closed caption file in Downloads."
     },
     {
       "name": "media_convert_audio",
-      "description": "Starts a job that converts an audio file to WAV, AIFF, CAF, M4A or FLAC with AVAudioConverter: format, sample rate, channels, bit depth, bit rate. Writes a new file."
+      "description": "Starts a job that converts an audio file to another format in a new file in Downloads."
     },
     {
       "name": "media_render_audio",
-      "description": "Starts a job that renders an audio file offline through AVAudioEngine effects (time pitch, varispeed, equalizer, reverb, delay, distortion). Writes a new file; nothing is played."
+      "description": "Starts a job that renders an audio file through effects into a new file in Downloads."
     },
     {
       "name": "media_get_export",
-      "description": "Reports the jobs started by the export, update, convert and render tools: pending, waiting, exporting with progress, completed, failed or cancelled. One job's long failure reason is read whole with exportID."
+      "description": "Lists the export jobs started since this server began, or reports one job."
     },
     {
       "name": "media_cancel_export",
-      "description": "Cancels a running job, named by the path of its output file and checked against expected_name, with confirm, and deletes the partial file it created."
+      "description": "Cancels a running export job and deletes the partial file it was writing."
     },
     {
       "name": "media_play_audio",
-      "description": "Plays an audio file aloud on this Mac with AVAudioPlayer. It is audible."
+      "description": "Plays an audio file aloud on this Mac."
     },
     {
       "name": "media_control_playback",
-      "description": "Pauses, stops, resumes, reads the state of, sets the volume of (with a fade) or seeks the audio that media_play_audio started. Changes are audible."
+      "description": "Pauses, resumes, stops, seeks or changes the volume of the audio being played."
     }
   ],
   "compatibility": {

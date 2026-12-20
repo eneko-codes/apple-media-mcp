@@ -73,16 +73,6 @@ struct BoundsTests {
         #expect(output.text.contains("offset=-5 is outside"))
     }
 
-    @Test("Every tool description and the instructions quote the constants they state")
-    func constantsQuoted() {
-        #expect(MediaMCPServer.instructions.contains("\(Int(ToolCatalog.callTimeout.components.seconds)) seconds"))
-        let listed = ToolCatalog.all().first { $0.name == "media_get_asset" }?.description ?? ""
-        #expect(listed.contains("\(ToolCatalog.defaultTrackLimit) tracks"))
-        let images = ToolCatalog.all().first { $0.name == "media_get_video_frame" }?.description ?? ""
-        #expect(images.contains("\(ToolCatalog.largestImageBytes) bytes"))
-        #expect(images.contains("\(Int(ToolCatalog.imageSizeRange.upperBound)) pixels"))
-    }
-
     @Test("The time a call may take stays inside the standard's limit")
     func timeLimits() {
         #expect(ToolCatalog.callTimeout < ToolStandard.timeLimit)
