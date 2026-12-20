@@ -122,7 +122,7 @@ struct SystemStoreTests {
             ("an association to a track that does not exist", "media_update_movie", ["url": session.path("clip.mov"), "outputURL": .string(session.fresh("u.mov")), "tracks": .array([.object(["trackID": .int(1), "associations": .array([.object(["toTrackID": .int(77), "type": .string("chapterList")])])])])], "no track 77"),
             ("a caption track that does not exist", "media_read_captions", ["url": session.path("clip.mov"), "trackID": .int(999)], "no track 999"),
             ("a track that is not a caption track", "media_read_captions", ["url": session.path("clip.mov"), "trackID": .int(1)], "not a text, closed caption or subtitle track"),
-            ("a frame of an audio file", "media_generate_image", ["url": session.path("tone.wav"), "time": time(1)], "no video track"),
+            ("a frame of an audio file", "media_get_video_frame", ["url": session.path("tone.wav"), "time": time(1)], "no video track"),
             ("a caption with no duration", "media_write_captions", ["outputURL": .string(session.fresh("c.scc")), "fileType": .string("SCC"), "captions": .array([.object(["text": .string("a"), "timeRange": range(0, 0)])])], "longer than zero"),
             ("overlapping captions", "media_write_captions", ["outputURL": .string(session.fresh("c.scc")), "fileType": .string("SCC"), "captions": .array([.object(["text": .string("a"), "timeRange": range(0, 5)]), .object(["text": .string("b"), "timeRange": range(1, 1)])])], "overlap"),
             ("a caption beyond the time code", "media_write_captions", ["outputURL": .string(session.fresh("c.scc")), "fileType": .string("SCC"), "captions": .array([.object(["text": .string("a"), "timeRange": range(Int(Int64.max / 4), 1)])])], "must end by"),
@@ -170,9 +170,9 @@ struct SystemStoreTests {
         try await expectCompleted(await session.call("media_render_audio", ["url": session.path("tone.wav"), "outputURL": .string(session.fresh("r.wav")), "AVFormatIDKey": .string("linearPCM"), "tailSeconds": .int(1), "effects": .array([.object(["type": .string("reverb"), "preset": .string("plate")]), .object(["type": .string("timePitch"), "rate": .int(2)])])]), "render")
         let scc = await session.call("media_write_captions", ["outputURL": .string(session.fresh("c.scc")), "fileType": .string("SCC"), "captions": .array([.object(["text": .string("Hello"), "timeRange": range(0, 2)])])])
         #expect(!scc.isError, Comment(rawValue: scc.text))
-        let frames = await session.call("media_save_images", ["url": session.path("clip.mov"), "times": .array([time(0), time(2)]), "outputDirectory": .string(session.fresh("frames"))])
+        let frames = await session.call("media_save_video_frames", ["url": session.path("clip.mov"), "times": .array([time(0), time(2)]), "outputDirectory": .string(session.fresh("frames"))])
         #expect(!frames.isError, Comment(rawValue: frames.text))
-        let frame = await session.call("media_generate_image", ["url": session.path("clip.mov"), "time": time(1)])
+        let frame = await session.call("media_get_video_frame", ["url": session.path("clip.mov"), "time": time(1)])
         #expect(frame.content.count == 2)
     }
 

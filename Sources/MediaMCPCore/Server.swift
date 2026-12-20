@@ -20,7 +20,7 @@ public enum MediaMCPServer {
         READING. media_get_asset first: it shows duration, the isPlayable, isReadable, isExportable and \
         isComposable flags, hasProtectedContent (DRM files fail with contentIsProtected) and the tracks. \
         Then media_list_metadata, media_list_chapters, media_list_media_selection and media_read_captions. \
-        media_generate_image returns one frame inline; media_save_images writes many frames to files. \
+        media_get_video_frame returns one frame inline; media_save_video_frames writes many frames to files. \
         Listings return one page and say in their first lines how many exist and the offset of the next page: limit and offset. \
         A value cut in a row (a metadata value, a chapter title, a caption, a job's failure reason) is read whole with the \
         same tool: item (exportID for a job) with character_offset and max_characters. A number outside its range is moved \

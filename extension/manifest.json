@@ -4,7 +4,7 @@
   "display_name": "Media",
   "version": "1.0.0",
   "description": "AVFoundation and AVFAudio for audio and video files: inspect, extract frames, export, compose, convert, render effects, caption and play",
-  "long_description": "A local MCP server written in Swift on AVFoundation and AVFAudio that works on audio and video files only: no network, no camera, no microphone, no speech.\n\nReading: media_get_asset, media_list_metadata, media_list_chapters, media_list_media_selection and media_read_captions show what a file holds; media_generate_image returns one frame inline and media_save_images writes many. Writing: exports (media_export_asset, media_export_composition), media_update_movie, media_convert_audio and media_render_audio are jobs that answer at once with an exportID, the path of the output file, and run inside the server process; media_get_export collects them and media_cancel_export stops one. media_write_captions writes SCC files. media_play_audio and media_control_playback make sound.\n\nEvery tool that writes makes a NEW file in ~/Downloads and never overwrites. The server reads files in ~/Desktop, ~/Documents, ~/Downloads, ~/Movies, ~/Music and ~/Code and creates files only in ~/Downloads, fixed by the macOS App Sandbox. macOS asks for permission the first time a call reaches Desktop, Documents or Downloads.\n\nArguments and results carry AVFoundation's own names. A time is a CMTime {value, timescale}. Every result is one page and says how to reach the rest; a value a page clips is read whole with item and character_offset. A number outside its range is moved by the tools that read or play and refused, with its range, by the tools that write. At most 50 jobs are kept.\n\nNot affiliated with or endorsed by Apple Inc.",
+  "long_description": "A local MCP server written in Swift on AVFoundation and AVFAudio that works on audio and video files only: no network, no camera, no microphone, no speech.\n\nReading: media_get_asset, media_list_metadata, media_list_chapters, media_list_media_selection and media_read_captions show what a file holds; media_get_video_frame returns one frame inline and media_save_video_frames writes many. Writing: exports (media_export_asset, media_export_composition), media_update_movie, media_convert_audio and media_render_audio are jobs that answer at once with an exportID, the path of the output file, and run inside the server process; media_get_export collects them and media_cancel_export stops one. media_write_captions writes SCC files. media_play_audio and media_control_playback make sound.\n\nEvery tool that writes makes a NEW file in ~/Downloads and never overwrites. The server reads files in ~/Desktop, ~/Documents, ~/Downloads, ~/Movies, ~/Music and ~/Code and creates files only in ~/Downloads, fixed by the macOS App Sandbox. macOS asks for permission the first time a call reaches Desktop, Documents or Downloads.\n\nArguments and results carry AVFoundation's own names. A time is a CMTime {value, timescale}. Every result is one page and says how to reach the rest; a value a page clips is read whole with item and character_offset. A number outside its range is moved by the tools that read or play and refused, with its range, by the tools that write. At most 50 jobs are kept.\n\nNot affiliated with or endorsed by Apple Inc.",
   "author": {
     "name": "eneko-codes",
     "url": "https://github.com/eneko-codes"
@@ -57,11 +57,11 @@
       "description": "Reads the captions of a caption track (WebVTT, CEA-608) as text and time range, with AVAssetReader's caption provider. One caption that a page clips is read whole with item."
     },
     {
-      "name": "media_generate_image",
+      "name": "media_get_video_frame",
       "description": "Decodes one video frame with AVAssetImageGenerator and returns it as an inline JPEG, with the time it was actually taken at."
     },
     {
-      "name": "media_save_images",
+      "name": "media_save_video_frames",
       "description": "Decodes up to 100 video frames and writes each as a new PNG, JPEG or HEIC file in a folder inside ~/Downloads."
     },
     {

@@ -159,7 +159,7 @@ struct HardeningTests {
             "effects": .array([.object(["type": .string("delay")])]),
         ])
         #expect(render.isError && render.text.contains("tailSeconds") && render.text.contains("0.0 to 60.0"))
-        let images = await call(tools(store), "media_save_images", [
+        let images = await call(tools(store), "media_save_video_frames", [
             "url": source, "times": .array([time(0)]), "outputDirectory": .string("/out/f"),
             "maximumSize": .object(["width": .int(2000), "height": .int(100)]),
         ])
@@ -173,7 +173,7 @@ struct HardeningTests {
 
     @Test("Every tool that writes says in its schema that a value outside a range is refused")
     func writeSchemasSayRefused() {
-        for name in ["media_export_asset", "media_export_composition", "media_update_movie", "media_convert_audio", "media_render_audio", "media_write_captions", "media_save_images"] {
+        for name in ["media_export_asset", "media_export_composition", "media_update_movie", "media_convert_audio", "media_render_audio", "media_write_captions", "media_save_video_frames"] {
             let schema = Format.compact(ToolCatalog.all().first { $0.name == name }?.inputSchema ?? .null)
             #expect(!schema.contains("moved to the nearest"), "\(name)")
         }

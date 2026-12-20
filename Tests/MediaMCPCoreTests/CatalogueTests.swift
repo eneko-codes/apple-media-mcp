@@ -37,7 +37,7 @@ struct CatalogueTests {
     func annotations() {
         let silentReaders: Set<String> = [
             "media_status", "media_get_asset", "media_list_metadata", "media_list_chapters", "media_list_media_selection",
-            "media_read_captions", "media_generate_image", "media_list_export_presets", "media_get_export",
+            "media_read_captions", "media_get_video_frame", "media_list_export_presets", "media_get_export",
         ]
         for tool in ToolCatalog.all() {
             #expect(tool.annotations.readOnlyHint == silentReaders.contains(tool.name), "\(tool.name)")

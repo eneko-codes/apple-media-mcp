@@ -20,8 +20,8 @@ Not affiliated with or endorsed by Apple Inc.
 | `media_list_chapters` | read | Lists a file's chapters (time range and title) for one of the chapter locales it offers. |
 | `media_list_media_selection` | read | Lists the alternate audio, subtitle or visual options of a file (AVMediaSelectionGroup), with the default option. |
 | `media_read_captions` | read | Reads the captions of a caption track (WebVTT, CEA-608) as text and time range, with AVAssetReader's caption provider. |
-| `media_generate_image` | read | Decodes one video frame with AVAssetImageGenerator and returns it as an inline JPEG, with the time it was actually taken at. |
-| `media_save_images` | create | Decodes up to 100 video frames and writes each as a new PNG, JPEG or HEIC file in a folder inside `~/Downloads`. |
+| `media_get_video_frame` | read | Decodes one video frame with AVAssetImageGenerator and returns it as an inline JPEG, with the time it was actually taken at. |
+| `media_save_video_frames` | create | Decodes up to 100 video frames and writes each as a new PNG, JPEG or HEIC file in a folder inside `~/Downloads`. |
 | `media_list_export_presets` | read | Lists which AVAssetExportSession presets suit a file, with the file types and the estimated size of one preset. |
 | `media_export_asset` | create | Starts a job that exports a file, or a time range of it, with an export preset: transcode, trim, extract audio or change container. Writes a new file. |
 | `media_export_composition` | create | Starts a job that joins segments of several files, retimes them, mixes audio and lays out video layers (crop, transform, opacity), then exports. Writes a new file. |
@@ -42,7 +42,7 @@ A page clips a metadata value to 200 characters, a chapter title to 200, a capti
 
 ### Numbers outside their range
 
-The tools that read or play (the listings, `media_generate_image`, `media_play_audio`, `media_control_playback`, `media_get_export`) move a number outside its range to the nearest allowed value and say which was used. The tools that write (export, composition, update, convert, render, captions and `media_save_images`) refuse it and state the range, so nothing is written with a value that was not asked for. Every schema states each range and which of the two happens.
+The tools that read or play (the listings, `media_get_video_frame`, `media_play_audio`, `media_control_playback`, `media_get_export`) move a number outside its range to the nearest allowed value and say which was used. The tools that write (export, composition, update, convert, render, captions and `media_save_video_frames`) refuse it and state the range, so nothing is written with a value that was not asked for. Every schema states each range and which of the two happens.
 
 ### Jobs
 
