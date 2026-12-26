@@ -6,8 +6,6 @@ Guidance for Claude Code (claude.ai/code) when working in this repository.
 
 A local MCP server (Swift 6, stdio transport) over AVFoundation and AVFAudio, for audio and video files only: no network, no camera, no microphone, no speech. **No third-party dependency**: `Package.swift` lists none, and `CatalogueTests` fails if one appears. Adding a package needs the owner's say-so.
 
-**`MCPServer.swift`, `Value.swift`, `ToolStandard.swift`, `UserHome.swift`, `scripts/check-sandbox.sh` and the tests `MCPProtocolTests.swift`, `ToolStandardTests.swift` and `UserHomeTests.swift` are copied unchanged into every one of the owner's MCP servers** (the test files differ only in their `@testable import`). A change to one is made to every copy in the same piece of work.
-
 ## Data rule
 
 Tests run against `FakeMediaStore`, whose held jobs and calls a test releases through `Gate` instead of waiting on the clock, and `SystemStoreTests` runs the real store on invented files that `Fixtures.swift` generates into a temporary folder; neither touches real media. A live check of the signed binary uses invented files in a folder of its own under `~/Code`. `media_play_audio` and `media_control_playback` are never run: they make sound.
@@ -46,4 +44,4 @@ swift test
 
 ## Diagnostics
 
-Logs go to stderr through `Diagnostics`. stdout is the JSON-RPC stream: never `print`. Log a fixed event, the tool name, the error's kind and a duration, never an argument, a path or a description.
+Logs go to stderr through `Diagnostics`. stdout is the JSON-RPC stream: never `print`.
