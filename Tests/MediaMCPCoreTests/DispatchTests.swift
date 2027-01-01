@@ -34,7 +34,7 @@ struct DispatchTests {
         #expect(store.touched == 0)
     }
 
-    @Test("A path the sandbox refuses to read is refused before the store is touched, with the folder named")
+    @Test("A path the sandbox refuses to read is refused before the store is touched, with the tool that chooses it named")
     func readRefused() async {
         let store = FakeMediaStore()
         store.reading = .macOSRefused
@@ -43,7 +43,7 @@ struct DispatchTests {
             if name == ToolCatalog.generateImageName { arguments["time"] = time(0) }
             let output = await call(tools(store), name, arguments)
             #expect(output.isError && output.failure == "ToolError.macOSRefused", "\(name)")
-            #expect(output.text.contains("outside the folders this server can reach") && output.text.contains("~/Movies"))
+            #expect(output.text.contains("outside the folders the person chose") && output.text.contains("media_choose_folder"))
             #expect(output.objects == [TouchedObject(name: "passwd", identifier: "/etc/passwd")])
         }
         #expect(store.touched == 0)
@@ -63,7 +63,7 @@ struct DispatchTests {
         existing["outputURL"] = .string("/out/there.m4a")
         store.creating = .macOSRefused
         let sandbox = await call(tools(store), "media_export_asset", refused)
-        #expect(sandbox.isError && sandbox.failure == "ToolError.macOSRefused" && sandbox.text.contains("Give an outputURL inside ~/Downloads"))
+        #expect(sandbox.isError && sandbox.failure == "ToolError.macOSRefused" && sandbox.text.contains("media_choose_folder"))
         store.creating = .modeRefused
         #expect(await call(tools(store), "media_export_asset", refused).failure == "ToolError.filePermissionRefused")
         #expect(await call(tools(store), "media_export_asset", existing).text.contains("never overwrites"))

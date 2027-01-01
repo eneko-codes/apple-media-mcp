@@ -6,10 +6,10 @@ import Testing
 @Suite("Catalogue")
 struct CatalogueTests {
 
-    @Test("There are nineteen tools with unique names, titles and descriptions")
+    @Test("There are twenty tools with unique names, titles and descriptions")
     func wellFormed() {
         let tools = ToolCatalog.all()
-        #expect(tools.count == 19)
+        #expect(tools.count == 20)
         #expect(Set(tools.map(\.name)).count == tools.count)
         for tool in tools {
             #expect(tool.description?.isEmpty == false, "\(tool.name)")
@@ -33,7 +33,7 @@ struct CatalogueTests {
         for tool in ToolCatalog.all() { walk(tool.inputSchema, tool.name) }
     }
 
-    @Test("A tool is read only exactly when it writes no file and makes no sound")
+    @Test("A tool is read only exactly when it writes no file, makes no sound and chooses no folder")
     func annotations() {
         let silentReaders: Set<String> = [
             "media_status", "media_get_asset", "media_list_metadata", "media_list_chapters", "media_list_media_selection",
@@ -48,7 +48,9 @@ struct CatalogueTests {
 
     @Test("Every advertised tool is reachable through dispatch")
     func everyToolDispatches() async {
-        let tools = MediaTools(store: FakeMediaStore())
+        let tools = FolderChoosing(
+            MediaTools(store: FakeMediaStore()), server: "invented-mcp",
+            folders: ChosenFolders(paths: [], canWrite: true), ask: { _ in .cancelled })
         for tool in ToolCatalog.all() {
             let result = await tools.handle(.init(name: tool.name, arguments: [:]))
             #expect(!result.text.contains("is not a tool of this server"), "\(tool.name)")

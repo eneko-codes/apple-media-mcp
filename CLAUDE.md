@@ -10,13 +10,13 @@ A local MCP server (Swift 6, stdio transport) over AVFoundation and AVFAudio, fo
 
 ## Data rule
 
-Tests run against `FakeMediaStore`, whose held jobs and calls a test releases through `Gate` instead of waiting on the clock, and `SystemStoreTests` runs the real store on invented files that `Fixtures.swift` generates into a temporary folder; neither touches real media. A live check of the signed binary uses invented files in a folder of its own under `~/Code`. `media_play_audio` and `media_control_playback` are never run: they make sound.
+Tests run against `FakeMediaStore`, whose held jobs and calls a test releases through `Gate` instead of waiting on the clock, and `SystemStoreTests` runs the real store on invented files that `Fixtures.swift` generates into a temporary folder; neither touches real media. A live check of the signed binary uses invented files in a folder of its own, chosen in the folder panel. `media_play_audio` and `media_control_playback` are never run: they make sound.
 
 ## Architecture
 
 **The seam is `MediaStore`.** `MediaTools` (`Dispatch.swift`) parses and validates arguments, checks scope, pages and renders; `SystemMediaStore` (and its extensions) is the only code that calls AVFoundation. Results cross the seam as `Value` rows with Apple's own names.
 
-**Folders.** They are the sandbox's: `Folders` names the six, `FolderTests` holds them to the entitlements, and no code limits a path. `PathScope` only canonicalises, opens a source to tell which refusal it was (`EPERM` is macOS, `EACCES` the file's own mode) and, for an output, checks that it does not exist and that it can be created, by creating and removing it, so a refusal comes before a job starts. `ScopedPath` and `WriteScopedPath` can only be made there, so a read path can never be passed where a write path is required. Every write goes through `newOutput`, and the store checks again before writing.
+**Folders.** They are the person's choice: `ChosenFolders` opens the panel, keeps the bookmarks and reopens them, and no code or entitlement names one. `PathScope` only canonicalises, opens a source to tell which refusal it was (`EPERM` is macOS, `EACCES` the file's own mode) and, for an output, checks that it does not exist and that it can be created, by creating and removing it, so a refusal comes before a job starts. `ScopedPath` and `WriteScopedPath` can only be made there, so a read path can never be passed where a write path is required. Every write goes through `newOutput`, and the store checks again before writing.
 
 **Objects.** The objects of a call are the `url`, `outputURL`, `outputDirectory` and `exportID` it names, found in the arguments, nested ones included, by `MediaTools.files`, by file name and path.
 

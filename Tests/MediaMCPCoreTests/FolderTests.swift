@@ -16,47 +16,19 @@ struct FolderTests {
         return try #require(try PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any])
     }
 
-    @Test("The entitlements hold the sandbox, Movies and Music read-only, Downloads read and write, three read-only folders and the log folder")
+    @Test("The entitlements hold the sandbox, the folders the person chooses and the log folder")
     func entitlements() throws {
         let entitlements = try property("Resources/entitlements.plist")
         #expect(
             Set(entitlements.keys) == [
                 "com.apple.security.app-sandbox",
-                "com.apple.security.assets.movies.read-only",
-                "com.apple.security.assets.music.read-only",
-                "com.apple.security.files.downloads.read-write",
-                "com.apple.security.temporary-exception.files.home-relative-path.read-only",
+                "com.apple.security.files.user-selected.read-write",
+                "com.apple.security.files.bookmarks.app-scope",
                 "com.apple.security.temporary-exception.files.home-relative-path.read-write",
             ])
-        #expect(entitlements["com.apple.security.assets.movies.read-only"] as? Bool == true)
-        #expect(entitlements["com.apple.security.assets.music.read-only"] as? Bool == true)
-        #expect(entitlements["com.apple.security.files.downloads.read-write"] as? Bool == true)
-        #expect(
-            entitlements["com.apple.security.temporary-exception.files.home-relative-path.read-only"] as? [String]
-                == ["/Desktop/", "/Documents/", "/Code/"])
         #expect(
             entitlements["com.apple.security.temporary-exception.files.home-relative-path.read-write"] as? [String]
                 == ["/Library/Logs/codes.eneko.mcp/"])
-    }
-
-    @Test("The folders the status tool names are the ones the entitlements grant")
-    func entitlementsMatchStatus() throws {
-        let entitlements = try property("Resources/entitlements.plist")
-        let readOnly = try #require(
-            entitlements["com.apple.security.temporary-exception.files.home-relative-path.read-only"] as? [String])
-        let named = Folders.reachable(home: "").filter { !$0.canCreateFiles }.map { $0.path + "/" }
-        #expect(Set(readOnly + ["/Movies/", "/Music/"]) == Set(named))
-        #expect(Folders.reachable(home: "").filter(\.canCreateFiles).map(\.name) == ["Downloads"])
-    }
-
-    @Test("Info.plist asks for Desktop, Documents and Downloads and for no volume")
-    func usageDescriptions() throws {
-        let info = try property("Resources/Info.plist")
-        let keys = info.keys.filter { $0.hasSuffix("UsageDescription") }
-        #expect(
-            Set(keys) == ["NSDesktopFolderUsageDescription", "NSDocumentsFolderUsageDescription", "NSDownloadsFolderUsageDescription"])
-        #expect((info["NSDesktopFolderUsageDescription"] as? String)?.contains("create") == false)
-        #expect((info["NSDownloadsFolderUsageDescription"] as? String)?.contains("create") == true)
     }
 
     @Test("The manifest has no folder setting and passes the program no arguments")
@@ -86,7 +58,7 @@ struct FolderTests {
     func objectsOfACall() {
         let arguments: [String: Value] = [
             "url": "/Users/user/Movies/clip.mov", "outputURL": "~/Downloads/clip-small.mov",
-            "segments": [["url": "/Users/user/Code/one.mov"], ["url": "/Users/user/Code/one.mov"], ["url": "file:///Users/user/Music/two.m4a"]],
+            "segments": [["url": "/Users/user/Documents/one.mov"], ["url": "/Users/user/Documents/one.mov"], ["url": "file:///Users/user/Music/two.m4a"]],
             "presetName": "AVAssetExportPresetPassthrough",
         ]
         let objects = MediaTools.files(in: arguments)
@@ -118,16 +90,13 @@ struct FolderTests {
         #expect(SystemMediaStore.refusal(of: NSError(domain: NSCocoaErrorDomain, code: NSFileNoSuchFileError), path: "/p", writing: false) == nil)
     }
 
-    @Test("A refusal says which folder, and which of the two causes")
+    @Test("A refusal by macOS names the tool that lets the person choose the folder")
     func refusalTexts() {
-        let home = "/Users/user"
-        let outside = ToolError.macOSRefusal(path: "/etc/hosts", writing: false, home: home)
-        #expect(outside.contains("outside the folders this server can reach") && outside.contains("~/Movies"))
-        let readOnly = ToolError.macOSRefusal(path: "/Users/user/Desktop/new.mov", writing: true, home: home)
-        #expect(readOnly.contains("~/Desktop, which this server can only read") && readOnly.contains("inside ~/Downloads"))
-        let privacy = ToolError.macOSRefusal(path: "/Users/user/Downloads/a.mov", writing: false, home: home)
-        #expect(privacy.contains("Files & Folders → apple-media-mcp and turn on Downloads"))
-        let unprotected = ToolError.macOSRefusal(path: "/Users/user/Movies/a.mov", writing: false, home: home)
-        #expect(!unprotected.contains("System Settings"))
+        let folders = ChosenFolders(paths: ["/Users/user/Work"], canWrite: true)
+        let outside = ToolError.macOSRefusal(path: "/etc/hosts", folders: folders)
+        #expect(outside.contains("outside the folders the person chose") && outside.contains("/Users/user/Work"))
+        #expect(outside.contains("media_choose_folder"))
+        let inside = ToolError.macOSRefusal(path: "/Users/user/Work/a.mov", folders: folders)
+        #expect(inside.contains("although the person chose its folder") && !inside.contains("media_choose_folder"))
     }
 }
