@@ -125,6 +125,7 @@ public enum ToolCatalog {
 
     public static func all() -> [Tool] {
         [
+            ChosenFolders.tool(prefix: "media"),
             status, getAsset, listMetadata, listChapters, listMediaSelection, readCaptions,
             generateImage, saveImages, listExportPresets, exportAsset, exportComposition,
             updateMovie, writeCaptions, convertAudio, renderAudio, getExport, cancelExport,
@@ -215,7 +216,7 @@ public enum ToolCatalog {
 
     private static let pathHelp = "Absolute path, or one starting with ~."
 
-    private static let outputHelp = "Path in ~/Downloads of the new file to write."
+    private static let outputHelp = "Path of the new file to write."
 
     private static let readOnly = Tool.Annotations(
         readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false)
@@ -266,7 +267,7 @@ public enum ToolCatalog {
 
     static let status = Tool(
         name: statusName, title: "Media scope and capabilities",
-        description: "Reports the folders this server reads and writes and the media types and export presets this Mac supports.",
+        description: "Reports the folders the person chose for this server and the media types and export presets this Mac supports.",
         inputSchema: object(properties: [:]), annotations: readOnly, effect: .read, on: "folder")
 
     static let getAsset = Tool(
@@ -358,12 +359,12 @@ public enum ToolCatalog {
 
     static let saveImages = Tool(
         name: saveImagesName, title: "Save frames as image files",
-        description: "Decodes video frames at the given times and saves each as a new image file in a folder under Downloads.",
+        description: "Decodes video frames at the given times and saves each as a new image file in a folder.",
         inputSchema: object(
             properties: [
                 "url": string("Video file. \(pathHelp)"),
                 "times": array("Times to decode, in the order they are numbered.", items: timeShape, maximum: imageBatchLimit),
-                "outputDirectory": string("Folder in ~/Downloads for the image files; created when missing."),
+                "outputDirectory": string("Folder for the image files; created when missing."),
                 "format": choice("Image file format.", imageFormats),
             ].merging(imageProperties()) { first, _ in first }, required: ["url", "times", "outputDirectory"]),
         annotations: writesNewFile, effect: .create, on: "image file")
@@ -383,7 +384,7 @@ public enum ToolCatalog {
 
     static let exportAsset = Tool(
         name: exportAssetName, title: "Export an asset to a new file",
-        description: "Starts a job that exports a media file, or part of it, to a new file in Downloads.",
+        description: "Starts a job that exports a media file, or part of it, to a new file.",
         inputSchema: object(
             properties: exportProperties.merging([
                 "url": string("File to export. \(pathHelp)"),
@@ -394,7 +395,7 @@ public enum ToolCatalog {
 
     static let exportComposition = Tool(
         name: exportCompositionName, title: "Compose several files and export",
-        description: "Starts a job that joins, retimes and mixes segments of media files into a new file in Downloads.",
+        description: "Starts a job that joins, retimes and mixes segments of media files into a new file.",
         inputSchema: object(
             properties: exportProperties.merging([
                 "outputURL": string(outputHelp),
@@ -445,7 +446,7 @@ public enum ToolCatalog {
 
     static let updateMovie = Tool(
         name: updateMovieName, title: "Rewrite a movie's metadata and track settings",
-        description: "Starts a job that copies a QuickTime movie to a new file in Downloads with changed metadata and track settings.",
+        description: "Starts a job that copies a QuickTime movie to a new file with changed metadata and track settings.",
         inputSchema: object(
             properties: metadataProperties.merging([
                 "url": string("Movie to copy. \(pathHelp)"),
@@ -468,7 +469,7 @@ public enum ToolCatalog {
 
     static let writeCaptions = Tool(
         name: writeCaptionsName, title: "Write a Scenarist closed caption file",
-        description: "Writes captions to a new Scenarist closed caption file in Downloads.",
+        description: "Writes captions to a new Scenarist closed caption file.",
         inputSchema: object(
             properties: [
                 "outputURL": string(outputHelp),
@@ -499,7 +500,7 @@ public enum ToolCatalog {
 
     static let convertAudio = Tool(
         name: convertAudioName, title: "Convert an audio file",
-        description: "Starts a job that converts an audio file to another format in a new file in Downloads.",
+        description: "Starts a job that converts an audio file to another format in a new file.",
         inputSchema: object(
             properties: audioOutputProperties.merging([
                 "url": string("Audio file. \(pathHelp)"),
@@ -509,7 +510,7 @@ public enum ToolCatalog {
 
     static let renderAudio = Tool(
         name: renderAudioName, title: "Render audio through effects",
-        description: "Starts a job that renders an audio file through effects into a new file in Downloads.",
+        description: "Starts a job that renders an audio file through effects into a new file.",
         inputSchema: object(
             properties: audioFormatProperties.merging([
                 "url": string("Audio file. \(pathHelp)"),

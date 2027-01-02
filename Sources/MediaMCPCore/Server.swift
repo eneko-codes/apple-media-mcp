@@ -3,7 +3,7 @@ import Foundation
 public enum MediaMCPServer {
 
     public static let name = "apple-media-mcp"
-    public static let version = "2.0.1"
+    public static let version = "3.0.0"
 
     public static func run(store: any MediaStore = SystemMediaStore()) async {
         Diagnostics.started(version: version)
@@ -14,6 +14,6 @@ public enum MediaMCPServer {
     public static func handler(tools: MediaTools, log: @escaping @Sendable (String) -> Void) -> MCPHandler {
         MCPHandler(
             name: name, version: version,
-            catalog: ToolCatalog.all(), tools: tools, log: log)
+            catalog: ToolCatalog.all(), tools: FolderChoosing(tools, server: name), log: log)
     }
 }

@@ -72,30 +72,20 @@ public struct Format: Sendable {
     }
 
     public func status(
-        binaryPath: String, facts: Value, folders: [ReachableFolder] = Folders.reachable()
+        binaryPath: String, facts: Value, folders: ChosenFolders = .shared
     ) -> String {
-        var text = "Media scope: this server \(Folders.summary(folders)), fixed by the App Sandbox, and nothing else.\n\n"
-        text += Self.block([
+        let program = Self.block([
             ("binary", binaryPath), ("process", "pid \(ProcessInfo.processInfo.processIdentifier)"),
         ])
-        text += "\n\nFolders:\n"
-        text += folders.map { folder in
-            let privacy = folder.isProtectedByPrivacy ? "macOS asks for permission on first use" : "macOS asks for no permission"
-            return "  \(folder.path) — \(folder.access), \(privacy)"
-        }.joined(separator: "\n")
-        text += """
+        return """
+            \(folders.summary) media_choose_folder lets the person choose one.
 
+            \(program)
 
-            Every tool that writes makes a NEW file in ~/Downloads and never overwrites. Nothing was opened to produce \
-            this text, so it shows no permission dialog and cannot say whether macOS lets this server into a folder. A tool \
-            that opens a file reports a refusal with the folder named; then open System Settings → Privacy & Security → \
-            Files & Folders → apple-media-mcp and turn the folder on (add the server with + first if it is not listed). It \
-            takes effect at once. Before macOS 27.3 that list cannot be edited, and the only way is Full Disk Access, which \
-            is the whole disk.
+            Every tool that writes makes a NEW file and never overwrites.
 
+            \(Self.compact(facts))
             """
-        text += "\n" + Self.compact(facts)
-        return text
     }
 
     public func asset(
