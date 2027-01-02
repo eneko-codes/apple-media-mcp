@@ -4,7 +4,7 @@
 
 # apple-media-mcp
 
-A local MCP server, written in Swift on Apple's AVFoundation and AVFAudio, that lets Claude work with audio and video files: inspect them, take frames out of them, export, join and retime them, convert and process audio, write captions and play a sound. It ships as a Claude extension, and each of its 19 tools is a permission switch in Claude.
+A local MCP server, written in Swift on Apple's AVFoundation and AVFAudio, that lets Claude work with audio and video files: inspect them, take frames out of them, export, join and retime them, convert and process audio, write captions and play a sound. It ships as a Claude extension, and each of its 20 tools is a permission switch in Claude.
 
 *Files only. No network, no camera, no microphone, no speech.* Everything runs through AVFoundation and AVFAudio: no media parsing of its own and no third-party library.
 
@@ -14,14 +14,15 @@ Not affiliated with or endorsed by Apple Inc.
 
 | Tool | Effect | What it does |
 |---|---|---|
-| `media_status` | read | Reports the folders this server reads, the one it creates files in and the program's path, and the content types, movie types and export presets AVFoundation supports on this Mac. |
+| `media_status` | read | Reports the folders you chose and the program's path, and the content types, movie types and export presets AVFoundation supports on this Mac. |
+| `media_choose_folder` | update | Opens the macOS folder panel, where you choose the folders the server may use. |
 | `media_get_asset` | read | Loads one audio or video file as an AVURLAsset: duration, isPlayable, isReadable, isExportable, isComposable, hasProtectedContent, track groups and a page of tracks with their format, size, frame rate, characteristics and language. |
 | `media_list_metadata` | read | Lists the AVMetadataItem rows of a file or one of its tracks, by format: identifier, key space, language, data type, time and value. |
 | `media_list_chapters` | read | Lists a file's chapters (time range and title) for one of the chapter locales it offers. |
 | `media_list_media_selection` | read | Lists the alternate audio, subtitle or visual options of a file (AVMediaSelectionGroup), with the default option. |
 | `media_read_captions` | read | Reads the captions of a caption track (WebVTT, CEA-608) as text and time range, with AVAssetReader's caption provider. |
 | `media_get_video_frame` | read | Decodes one video frame with AVAssetImageGenerator and returns it as an inline JPEG, with the time it was actually taken at. |
-| `media_save_video_frames` | create | Decodes up to 100 video frames and writes each as a new PNG, JPEG or HEIC file in a folder inside `~/Downloads`. |
+| `media_save_video_frames` | create | Decodes up to 100 video frames and writes each as a new PNG, JPEG or HEIC file in a folder. |
 | `media_list_export_presets` | read | Lists which AVAssetExportSession presets suit a file, with the file types and the estimated size of one preset. |
 | `media_export_asset` | create | Starts a job that exports a file, or a time range of it, with an export preset: transcode, trim, extract audio or change container. Writes a new file. |
 | `media_export_composition` | create | Starts a job that joins segments of several files, retimes them, mixes audio and lays out video layers (crop, transform, opacity), then exports. Writes a new file. |
@@ -50,7 +51,7 @@ The tools that read or play (the listings, `media_get_video_frame`, `media_play_
 
 ### Nothing is overwritten
 
-Every tool that writes makes a new file at a path where nothing exists, inside `~/Downloads`. A job refuses a second job for the same output while the first runs.
+Every tool that writes makes a new file at a path where nothing exists. A job refuses a second job for the same output while the first runs.
 
 ## Install
 
@@ -66,18 +67,16 @@ Run `./scripts/pack.sh` from the repository folder. It builds the release binary
 
 ## What it can reach
 
-The server runs inside the macOS App Sandbox, and the sandbox, not the server's own code, decides which files it can reach. It has no setting for folders.
+The server runs inside the macOS App Sandbox and no folder is written into its code or its entitlements. It reaches only the folders you choose, in the macOS folder panel that `media_choose_folder` opens.
 
-A Finder alias given as a file or a folder is followed to its original, and the result says so. An original that is gone or that the server cannot read fails the call. An alias that already stands at `outputURL` is never followed, so nothing is written through it.
+A Finder alias given as a file or a folder is followed to its original, and the result says so. An original that is gone, or that is outside the folders you chose, fails the call, and the error does not say where it is. An alias that already stands at `outputURL` is never followed, so nothing is written through it.
 
-- It can read `~/Desktop`, `~/Documents`, `~/Downloads`, `~/Movies`, `~/Music` and `~/Code`.
-- It creates new files only in `~/Downloads`, through the standard entitlement `com.apple.security.files.downloads.read-write`. `~/Movies` and `~/Music` are read through `com.apple.security.assets.movies.read-only` and `com.apple.security.assets.music.read-only`; Desktop, Documents and Code are read-only home-relative exceptions.
+- A chosen folder is open to the server with everything inside it, for reading and for new files. Choose the narrowest folder that holds what you need.
+- The choice is kept in the server's own sandbox container as a security-scoped bookmark and holds after a restart. To withdraw every choice, delete `chosen-folders.plist` from `~/Library/Containers/codes.eneko.apple-media-mcp/Data/Library/Application Support` and restart Claude.
 - It never overwrites or deletes a file, and never changes its source.
 - It has no network, camera or microphone entitlement and sends no Apple event. Playing sound needs no entitlement.
 
-The permission macOS asks for is the Files & Folders one, the first time a call reaches `~/Desktop`, `~/Documents` or `~/Downloads`. `~/Movies`, `~/Music` and `~/Code` are not protected by macOS and ask for nothing. If the answer was no, turn the folder on under System Settings → Privacy & Security → Files & Folders → `apple-media-mcp` (add the server with + first if it is not listed); it takes effect at once. Before macOS 27.3 that list cannot be edited, and the only way is Full Disk Access, which is the whole disk.
-
-An error says which of two things refused a path. A refusal by macOS (the sandbox or the privacy permission) names the folders above and says what to do. An ordinary permission error (the file's own mode) says so, and System Settings is not the fix. A tool that writes checks that it can create its output before it starts a job. `media_status` opens no folder, so it never shows a permission dialog, and the server shows none at launch either.
+A call for a file outside the chosen folders changes nothing and says to call `media_choose_folder`, which opens the panel at that file's folder. An ordinary permission error (the file's own mode) says so instead. A tool that writes checks that it can create its output before it starts a job.
 
 ## Log
 
@@ -94,7 +93,6 @@ Every call is logged to `~/Library/Logs/codes.eneko.mcp/apple-media-mcp-<date>.j
 - **Audio effects and conversions are checked by running them with generated files.** `mp3` is not an offered encoder. Opus needs 8000, 12000, 16000, 24000 or 48000 Hz and a CAF file. `dither` applies to 16-bit integer PCM only.
 - **`media_update_movie` copies the sample data** into the new file, so it takes as long as a copy. Metadata arrays replace the source's items.
 - **Not exercised here:** `media_play_audio` and `media_control_playback` make sound and were never run against the real player, only against a fake store in the unit tests. Custom `MediaExtension` readers are not registered, so containers they add stay unreadable. DRM-protected files fail with `contentIsProtected`.
-- **Run against the packed server, signed with the Developer ID, on invented audio files** in folders under `~/Code`, `~/Movies` and `~/Music`: reads in all three, the refusal of a write into a read-only folder with the folder named, an unknown argument and an unknown job. **Run in a copy signed ad hoc** with one read-write folder in place of `~/Downloads`: `media_convert_audio` and `media_export_asset` each wrote a file inside the sandbox. `com.apple.security.assets.movies.read-only` and `com.apple.security.assets.music.read-only` were seen working. Not run: a read or a write in `~/Desktop`, `~/Documents` or `~/Downloads`, so the macOS permission dialog, the refusal of a denied folder and `com.apple.security.files.downloads.read-write` were not seen working; the other tools that write were run only in the unit tests, outside the sandbox.
 - **Jobs do not survive the process.** Closing Claude Desktop stops them.
 
 ## Development
@@ -104,4 +102,4 @@ swift build
 swift test
 ```
 
-Most tests run against an in-memory fake store, and a held job or call is released by the test, never waited for by the clock. `FolderTests` holds the entitlements, the usage descriptions and the manifest to what this README says. `SystemStoreTests` drives the real AVFoundation store, including every call that could raise an Objective-C exception, on invented audio, video, chapter and caption files that `Fixtures.swift` generates into a temporary folder and never anywhere else; it makes no sound.
+Most tests run against an in-memory fake store, and a held job or call is released by the test, never waited for by the clock. `FolderTests` holds the entitlements and the manifest to what this README says. `ChosenFoldersTests` proves that neither the code nor the entitlements name a folder of yours. `SystemStoreTests` drives the real AVFoundation store, including every call that could raise an Objective-C exception, on invented audio, video, chapter and caption files that `Fixtures.swift` generates into a temporary folder and never anywhere else; it makes no sound.

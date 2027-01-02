@@ -45,7 +45,7 @@ public enum ToolError: Error, Equatable {
             return "Nothing exists at '\(ToolStandard.echo(path))'."
 
         case .aliasNotFollowed(let problem):
-            return problem.localizedDescription
+            return FinderAlias.explanation(of: problem, chooser: "media" + ChosenFolders.toolSuffix)
 
         case .notMedia(let path, let detail):
             return """
@@ -61,8 +61,8 @@ public enum ToolError: Error, Equatable {
                 it for this operation: check isReadable, isExportable and isComposable with media_get_asset.
                 """
 
-        case .macOSRefused(let path, let writing):
-            return Self.macOSRefusal(path: path, writing: writing)
+        case .macOSRefused(let path, _):
+            return Self.macOSRefusal(path: path)
 
         case .filePermissionRefused(let path, let writing):
             return Self.filePermissionRefusal(path: path, writing: writing)
@@ -132,31 +132,8 @@ public enum ToolError: Error, Equatable {
         return names.count > listedCandidates ? shown + " and \(names.count - listedCandidates) more" : shown
     }
 
-    static func macOSRefusal(path: String, writing: Bool, home: String = UserHome.path) -> String {
-        let folders = Folders.reachable(home: home)
-        let reach = "The App Sandbox, which macOS enforces, decides what this server can reach: it can \(Folders.summary(folders))."
-        guard let folder = Folders.containing(path, in: folders) else {
-            let advice = writing ? "Give an outputURL inside ~/Downloads." : "Copy the file into one of those folders and pass its new path."
-            return "macOS refused access to '\(ToolStandard.echo(path))': it is outside the folders this server can reach. \(reach) \(advice)"
-        }
-        if writing && !folder.canCreateFiles {
-            return """
-                macOS refused access to '\(ToolStandard.echo(path))': it is inside \(Folders.shortName(folder)), which this server \
-                can only read. \(reach) Give an outputURL inside ~/Downloads.
-                """
-        }
-        guard folder.isProtectedByPrivacy else {
-            return """
-                macOS refused access to '\(ToolStandard.echo(path))' although it is inside \(Folders.shortName(folder)), which the \
-                sandbox allows. The file or its folder may carry a system flag such as Locked in Finder's Get Info, or an access \
-                control entry that denies this server.
-                """
-        }
-        return """
-            macOS refused access to '\(ToolStandard.echo(path))' although it is inside \(Folders.shortName(folder)), which the \
-            sandbox allows. That is macOS's privacy permission, not the file's own permissions: open System Settings → Privacy & \
-            Security → Files & Folders → apple-media-mcp and turn on \(folder.name). It takes effect at once.
-            """
+    static func macOSRefusal(path: String, folders: ChosenFolders = .shared) -> String {
+        folders.refusal(path: path, prefix: "media")
     }
 
     static func filePermissionRefusal(path: String, writing: Bool) -> String {
