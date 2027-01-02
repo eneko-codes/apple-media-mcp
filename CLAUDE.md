@@ -6,8 +6,6 @@ Guidance for Claude Code (claude.ai/code) when working in this repository.
 
 A local MCP server (Swift 6, stdio transport) over AVFoundation and AVFAudio, for audio and video files only: no network, no camera, no microphone, no speech. **No third-party dependency**: `Package.swift` lists none, and `CatalogueTests` fails if one appears. Adding a package needs the owner's say-so.
 
-**`MCPServer.swift`, `Value.swift`, `ToolStandard.swift`, `UserHome.swift`, `scripts/check-sandbox.sh` and the tests `MCPProtocolTests.swift`, `ToolStandardTests.swift` and `UserHomeTests.swift` are copied unchanged into every one of the owner's MCP servers** (the test files differ only in their `@testable import`). A change to one is made to every copy in the same piece of work.
-
 ## Data rule
 
 Tests run against `FakeMediaStore`, whose held jobs and calls a test releases through `Gate` instead of waiting on the clock, and `SystemStoreTests` runs the real store on invented files that `Fixtures.swift` generates into a temporary folder; neither touches real media. A live check of the signed binary uses invented files in a folder of its own, chosen in the folder panel. `media_play_audio` and `media_control_playback` are never run: they make sound.
@@ -16,7 +14,7 @@ Tests run against `FakeMediaStore`, whose held jobs and calls a test releases th
 
 **The seam is `MediaStore`.** `MediaTools` (`Dispatch.swift`) parses and validates arguments, checks scope, pages and renders; `SystemMediaStore` (and its extensions) is the only code that calls AVFoundation. Results cross the seam as `Value` rows with Apple's own names.
 
-**Folders.** They are the person's choice: `ChosenFolders` opens the panel, keeps the bookmarks and reopens them, and no code or entitlement names one. `PathScope` only canonicalises, opens a source to tell which refusal it was (`EPERM` is macOS, `EACCES` the file's own mode) and, for an output, checks that it does not exist and that it can be created, by creating and removing it, so a refusal comes before a job starts. `ScopedPath` and `WriteScopedPath` can only be made there, so a read path can never be passed where a write path is required. Every write goes through `newOutput`, and the store checks again before writing.
+**Folders.** They are the person's choice: `ChosenFolders` opens the panel, keeps the bookmarks and reopens them, and no code or entitlement names one. `PathScope` only canonicalises, opens a source to tell which refusal it was (`EPERM` is macOS, `EACCES` the file's own mode) and, for an output, checks that it does not exist and that it can be created, by creating and removing it, so a refusal comes before a job starts. `ScopedPath` and `WriteScopedPath` can only be made there, so a read path can never be passed where a write path is required. `PathScope` also follows Finder aliases with `FinderAlias`, before canonicalising, in every `url` and `outputDirectory` and in the parent folders of an `outputURL`; an alias at the output name is never followed, and an `exportID` is matched as given. Every write goes through `newOutput`, and the store checks again before writing.
 
 **Objects.** The objects of a call are the `url`, `outputURL`, `outputDirectory` and `exportID` it names, found in the arguments, nested ones included, by `MediaTools.files`, by file name and path.
 
@@ -46,4 +44,4 @@ swift test
 
 ## Diagnostics
 
-Logs go to stderr through `Diagnostics`. stdout is the JSON-RPC stream: never `print`. Log a fixed event, the tool name, the error's kind and a duration, never an argument, a path or a description.
+Logs go to stderr through `Diagnostics`. stdout is the JSON-RPC stream: never `print`.

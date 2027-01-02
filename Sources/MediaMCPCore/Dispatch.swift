@@ -23,11 +23,16 @@ public struct MediaTools: ToolHandler {
     public func handle(_ parameters: ToolCall) async -> ToolOutput {
         let started = ContinuousClock.now
         let objects = Self.files(in: parameters.arguments)
-        let outcome = await Deadline.run(within: timeout) {
-            do {
-                return Result<ToolOutput, any Error>.success(try await run(parameters))
-            } catch {
-                return .failure(error)
+        let trail = FinderAlias.Trail()
+        let outcome = await FinderAlias.$trail.withValue(trail) {
+            await ToolStandard.$noticesAddedLater.withValue({ trail.notices }) {
+                await Deadline.run(within: timeout) {
+                    do {
+                        return Result<ToolOutput, any Error>.success(try await run(parameters))
+                    } catch {
+                        return .failure(error)
+                    }
+                }
             }
         }
         switch outcome {
@@ -36,9 +41,10 @@ public struct MediaTools: ToolHandler {
                 output.objects = objects
                 output.count = objects.count
             }
-            return output
+            return Self.saying(trail.notices, in: output)
         case .failure(let error)?:
-            return failure(error, tool: parameters.name, since: started, objects: objects)
+            return Self.saying(
+                trail.notices, in: failure(error, tool: parameters.name, since: started, objects: objects))
         case nil:
             let writes =
                 ToolCatalog.all().first { $0.name == parameters.name }?.annotations.readOnlyHint != true
@@ -46,8 +52,16 @@ public struct MediaTools: ToolHandler {
             let abandoned: ToolError =
                 Self.playbackTools.contains(parameters.name)
                 ? .timedOutPlayback(seconds: seconds) : .timedOut(seconds: seconds, writes: writes)
-            return failure(abandoned, tool: parameters.name, since: started, objects: objects)
+            return Self.saying(
+                trail.notices, in: failure(abandoned, tool: parameters.name, since: started, objects: objects))
         }
+    }
+
+    private static func saying(_ notices: [String], in output: ToolOutput) -> ToolOutput {
+        guard case .text(let text)? = output.content.first else { return output }
+        var said = output
+        said.content[0] = .text(ToolStandard.withNotices(notices, text))
+        return said
     }
 
     static let playbackTools: Set<String> = [ToolCatalog.playAudioName, ToolCatalog.controlPlaybackName]
@@ -218,7 +232,7 @@ public struct MediaTools: ToolHandler {
             }
             return try Arguments(["time": .object(fields)], context: "times[\(index)]").requiredTime("time")
         }
-        let folder = try scope.resolveForWrite(try arguments.requiredString("outputDirectory"), argument: "outputDirectory")
+        let folder = try scope.resolveForWrite(try arguments.requiredString("outputDirectory"), argument: "outputDirectory", isFolder: true)
         let imageFormat = try arguments.optionalChoice("format", from: ToolCatalog.imageFormats) ?? "png"
         let request = try imageRequest(arguments, writes: true)
         let batch = try await store.saveImages(

@@ -6,6 +6,7 @@ public enum ToolError: Error, Equatable {
     case missingArgument(String)
     case badArgument(name: String, reason: String)
     case notFound(path: String)
+    case aliasNotFollowed(FinderAlias.Problem)
     case notMedia(path: String, detail: String)
     case protectedContent(path: String)
     case macOSRefused(path: String, writing: Bool)
@@ -42,6 +43,9 @@ public enum ToolError: Error, Equatable {
 
         case .notFound(let path):
             return "Nothing exists at '\(ToolStandard.echo(path))'."
+
+        case .aliasNotFollowed(let problem):
+            return FinderAlias.explanation(of: problem, chooser: "media" + ChosenFolders.toolSuffix)
 
         case .notMedia(let path, let detail):
             return """

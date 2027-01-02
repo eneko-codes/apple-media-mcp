@@ -69,6 +69,8 @@ Run `./scripts/pack.sh` from the repository folder. It builds the release binary
 
 The server runs inside the macOS App Sandbox and no folder is written into its code or its entitlements. It reaches only the folders you choose, in the macOS folder panel that `media_choose_folder` opens.
 
+A Finder alias given as a file or a folder is followed to its original, and the result says so. An original that is gone, or that is outside the folders you chose, fails the call, and the error does not say where it is. An alias that already stands at `outputURL` is never followed, so nothing is written through it.
+
 - A chosen folder is open to the server with everything inside it, for reading and for new files. Choose the narrowest folder that holds what you need.
 - The choice is kept in the server's own sandbox container as a security-scoped bookmark and holds after a restart. To withdraw every choice, delete `chosen-folders.plist` from `~/Library/Containers/codes.eneko.apple-media-mcp/Data/Library/Application Support` and restart Claude.
 - It never overwrites or deletes a file, and never changes its source.
